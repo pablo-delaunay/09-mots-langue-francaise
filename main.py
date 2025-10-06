@@ -33,8 +33,9 @@ def read_data(filename):
     >>> mots[166128]
     'gloire'
     """
-    
-    return None
+    with open(filename, mode="r", encoding="utf8") as file:
+        mots = [line.strip() for line in file.readlines()]
+    return mots
 
 
 def ensemble_mots(filename):
@@ -56,8 +57,9 @@ def ensemble_mots(filename):
     >>> "glycosudrique" in mots
     False
     """
+
     
-    return None
+    return set(read_data(filename))
 
 
 def mots_de_n_lettres(mots, n):
@@ -86,7 +88,7 @@ def mots_de_n_lettres(mots, n):
     ['anticonstitutionnellement', 'oto-rhino-laryngologistes']
     """
     
-    return None
+    return {mot for mot in mots if len(mot) == n}
 
 
 def mots_avec(mots, s):
@@ -112,8 +114,8 @@ def mots_avec(mots, s):
     >>> sorted(list(mk))[999::122]
     ['képi', 'nickela', 'parkérisiez', 'semi-coke', 'stockais', 'week-end']
     """
+    return {mot for mot in mots if s in mot}
     
-    return None
 
 
 def cherche1(mots, start, stop, n):
@@ -138,7 +140,8 @@ def cherche1(mots, start, stop, n):
     ['zinguez', 'zippiez', 'zonerez']
     """
     
-    return None
+    return {mot for mot in mots if len(mot) == n and mot.startswith(start) and mot.endswith(stop)}
+
 
 
 def cherche2(mots, lstart, lmid, lstop, nmin, nmax):
@@ -164,8 +167,17 @@ def cherche2(mots, lstart, lmid, lstop, nmin, nmax):
     >>> mab17ez
     {'alphabétisassiez'}
     """
-    
-    return None
+    return {
+        mot
+        for mot in mots
+        if nmin <= len(mot) <= nmax
+        and any(mot.startswith(s) for s in lstart)
+        and any(mot.endswith(s) for s in lstop)
+        and any(
+            mid in mot[1:-1]  # éviter début et fin
+            for mid in lmid
+        )
+    }
 
 
 def main():
@@ -192,6 +204,30 @@ def main():
     # print(mab17ez)
     # mab17ez = cherche2(mots, 'a', 'b', 'z', 16, 16)
     # print(mab17ez)
+    print("\nMots à certaines positions :")
+    positions = [24499, 28281, 57305, 118091, 199316, 223435, 336455]
+    print([mots[i] for i in positions])
+
+    print("\nPrésence de certains mots :")
+    print([mot for mot in ["chronophage", "procrastinateur", "dangerosité", "gratifiant"] if mot in ens])
+
+    m7 = mots_de_n_lettres(ens, 7)
+    print(f"\nIl y a {len(m7)} mots de 7 lettres.")
+    print(random.sample(list(m7), 5))
+
+    mk = mots_avec(ens, "k")
+    print(f"\nIl y a {len(mk)} mots contenant 'k'.")
+    print(random.sample(list(mk), 5))
+
+    moo = mots_avec(ens, "oo")
+    print(f"\nIl y a {len(moo)} mots contenant 'oo'.")
+    print(random.sample(list(moo), 5))
+
+    mz14 = cherche1(ens, "z", "", 14)
+    print(f"\nMots de 14 lettres commençant par 'z' : {len(mz14)}")
+
+    mab17ez = cherche2(ens, ["a"], ["b"], ["z"], 16, 16)
+    print(f"\nRésultat cherche2 : {mab17ez}")
 
 
 
